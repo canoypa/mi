@@ -1,4 +1,4 @@
-version: 1
+version: 2
 
 before:
   hooks:
@@ -23,7 +23,7 @@ brews:
       owner: canoypa
       name: homebrew-tap
       token: '{{ .Env.HOMEBREW_TAP_TOKEN }}'
-    folder: Formula
+    directory: Formula
     homepage: 'https://github.com/canoypa/mi'
     description: 'CLI tool for compose notes to Misskey'
     license: MIT
