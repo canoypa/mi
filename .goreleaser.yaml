@@ -23,6 +23,8 @@ brews:
       owner: canoypa
       name: homebrew-tap
       token: '{{ .Env.HOMEBREW_TAP_TOKEN }}'
+    commit_author:
+      use_github_app_token: true
     directory: Formula
     homepage: 'https://github.com/canoypa/mi'
     description: 'CLI tool for compose notes to Misskey'
