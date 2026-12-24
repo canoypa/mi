@@ -28,3 +28,34 @@ jobs:
         with:
           version: '~> v2'
           args: release --snapshot --clean
+
+  actions-lock:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # renovate: datasource=github-releases depName=github/gh-actions-lock
+      GH_ACTIONS_LOCK_VERSION: v0.5.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install gh-actions-lock
+        run: gh extension install github/gh-actions-lock --pin "$GH_ACTIONS_LOCK_VERSION"
+      - name: Verify lockfile
+        run: gh actions-lock --verify
+
+  # 必須チェックには、個々のジョブでなくこのジョブだけを並べる。ジョブを足すたびに
+  # 必須チェックを直さずに済み、直し忘れて新しいジョブを待たずにマージされることもない。
+  ci-ok:
+    if: ${{ always() }}
+    needs: [release-snapshot, actions-lock]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Check results
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "$RESULTS"
+          jq -e 'all(. == "success")' <<<"$RESULTS" > /dev/null
