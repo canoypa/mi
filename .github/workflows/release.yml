@@ -11,6 +11,10 @@ permissions:
 jobs:
   goreleaser:
     runs-on: ubuntu-latest
+    # App の秘密鍵を、保護したリリースのタグからの実行に限るための environment
+    environment:
+      name: Homebrew Tap
+      deployment: false
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -20,6 +24,15 @@ jobs:
         uses: actions/setup-go@v7.1.0
         with:
           go-version: stable
+      - name: Create Homebrew tap token
+        id: tap-token
+        uses: actions/create-github-app-token@v3.5.0
+        with:
+          client-id: ${{ vars.HOMEBREW_TAP_APP_CLIENT_ID }}
+          private-key: ${{ secrets.HOMEBREW_TAP_APP_PRIVATE_KEY }}
+          owner: canoypa
+          repositories: homebrew-tap
+          permission-contents: write
       - name: Run GoReleaser
         uses: goreleaser/goreleaser-action@v7.3.0
         with:
@@ -27,4 +40,4 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          HOMEBREW_TAP_TOKEN: ${{ steps.tap-token.outputs.token }}

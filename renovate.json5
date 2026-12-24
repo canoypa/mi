@@ -10,6 +10,12 @@
       "matchManagers": ["github-actions", "custom.regex"],
       "matchUpdateTypes": ["minor", "patch", "digest"],
       "automerge": true
+    },
+    {
+      "description": "create-github-app-token の更新を自動マージしない",
+      // ci.yml では使わず、PR の CI で確かめられない
+      "matchPackageNames": ["actions/create-github-app-token"],
+      "automerge": false
     }
   ]
 }
