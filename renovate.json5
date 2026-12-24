@@ -1,0 +1,15 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>canoypa/renovate-config", "customManagers:githubActionsVersions"],
+  "postUpdateOptions": ["gomodTidy"],
+  "packageRules": [
+    {
+      "description": "action と gh-actions-lock の minor 以下の更新の自動マージ",
+      // release.yml の action も、ci.yml が同じ版で公開しないリリースを流すので、PR の CI で確かめられる。
+      // Go モジュールは、テストが無くビルドが通ることしか確かめられないので、含めない
+      "matchManagers": ["github-actions", "custom.regex"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "automerge": true
+    }
+  ]
+}
